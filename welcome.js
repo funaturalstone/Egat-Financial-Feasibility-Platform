@@ -44,11 +44,13 @@ export const welcome = {
     if (el) return;
     startedAt = performance.now(); done = 0; target = -1; clearTimeout(timer); timer = null; lastTick = 0; ready = false; skip = false;
     quiet = new Promise(r => (quietResolve = r)); holds = [];
-    const demo = mode === 'demo';
-    const steps = demo
+    const caseLink = mode === 'case', demo = mode === 'demo' || caseLink;
+    const steps = caseLink
+      ? ['เปิดกรณีศึกษา', 'โหลดข้อมูลโรงงานคุณต้น', 'จัดแดชบอร์ดและกราฟ']
+      : demo
       ? ['เปิดโหมดทดลอง', 'เตรียมโครงการตัวอย่าง', 'จัดแดชบอร์ดและกราฟ']
       : ['ยืนยันตัวตน', 'โหลดโครงการลูกค้าของคุณ', 'จัดแดชบอร์ดและกราฟ'];
-    const name = demo ? 'ผู้ทดลองใช้งาน' : (email.split('@')[0] || '');
+    const name = caseLink ? 'คุณต้น · โรงงานสิ่งทอ' : demo ? 'ผู้ทดลองใช้งาน' : (email.split('@')[0] || '');
     const when = new Date().toLocaleString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     el = document.createElement('div');
     el.className = 'welcome';
@@ -60,14 +62,14 @@ export const welcome = {
         ${Array.from({ length: 10 }, (_, i) => `<span class="ws-spark" style="--a:${i * 36}deg;--d:${i % 2 ? 78 : 96}px;--s:${i % 3 ? 6 : 9}px"></span>`).join('')}
         <svg class="ws-check" viewBox="0 0 96 96"><defs><linearGradient id="ws-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ff0c4"/><stop offset="1" stop-color="#2fbf86"/></linearGradient></defs><circle cx="48" cy="48" r="44" fill="url(#ws-g)"/><path d="M29 49.5 42 62 67 35"/></svg>
       </div>
-      <h2 class="ws-title">${demo ? 'ยินดีต้อนรับสู่โหมดทดลอง' : 'ยินดีต้อนรับกลับ'}</h2>
-      <p class="ws-sub">${demo ? 'ข้อมูลตัวอย่างเก็บในเบราว์เซอร์นี้' : 'คุณ<b class="welcome-name">' + esc(name) + '</b>'}</p>
+      <h2 class="ws-title">${caseLink ? 'กรณีศึกษาจากโรงงานจริง' : demo ? 'ยินดีต้อนรับสู่โหมดทดลอง' : 'ยินดีต้อนรับกลับ'}</h2>
+      <p class="ws-sub">${caseLink ? 'ข้อมูลจริง ไม่ระบุชื่อบริษัท' : demo ? 'ข้อมูลตัวอย่างเก็บในเบราว์เซอร์นี้' : 'คุณ<b class="welcome-name">' + esc(name) + '</b>'}</p>
       <div class="ws-card">
-        <div class="ws-account"><span class="welcome-avatar">${demo ? PERSON : esc(mark(name)) || PERSON}</span><div><b class="ws-account-name">${esc(name)}</b><small>${demo ? 'โหมดทดลอง' : esc(email)}</small></div><span class="ws-badge">${demo ? 'DEMO' : 'CLOUD'}</span></div>
+        <div class="ws-account"><span class="welcome-avatar">${demo ? PERSON : esc(mark(name)) || PERSON}</span><div><b class="ws-account-name">${esc(name)}</b><small>${caseLink ? 'เปิดจากลิงก์เฉพาะ' : demo ? 'โหมดทดลอง' : esc(email)}</small></div><span class="ws-badge">${caseLink ? 'CASE' : demo ? 'DEMO' : 'CLOUD'}</span></div>
         <ol class="welcome-steps">${steps.map((s, i) => `<li data-step="${i}"><span>${s}</span><i aria-hidden="true"></i></li>`).join('')}</ol>
         <div class="ws-foot"><span>EGAT Financial Feasibility</span><span>${esc(when)}</span></div>
       </div>
-      <div class="ws-status" data-done-label="${demo ? 'Demo mode ready' : 'Login successful'}"><span class="ws-status-fill" aria-hidden="true"></span><span class="ws-status-label">กำลังเตรียมแดชบอร์ด…</span><svg class="ws-status-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17l9-10"/></svg></div>
+      <div class="ws-status" data-done-label="${caseLink ? 'Case study ready' : demo ? 'Demo mode ready' : 'Login successful'}"><span class="ws-status-fill" aria-hidden="true"></span><span class="ws-status-label">กำลังเตรียมแดชบอร์ด…</span><svg class="ws-status-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17l9-10"/></svg></div>
     </div>`;
     document.body.append(el);
     document.body.classList.add('welcoming');

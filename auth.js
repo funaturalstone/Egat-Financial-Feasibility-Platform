@@ -1,11 +1,14 @@
 // Login gate shown before the workspace opens. Demo mode stays available without an account.
 import { welcome } from './welcome.js';
+import { isCaseKey } from './case-link.js';
 const DEMO_KEY = 'egat-v4-mode';
 const $ = s => document.querySelector(s);
 
 export async function chooseMode(supabase) {
   // "ทดลองใช้งาน" on the landing page opens /app?demo
   const url = new URL(location.href);
+  // the private case link wins over everything else; the key stays in the address so a reload still works
+  if (await isCaseKey(url.searchParams.get('case'))) { welcome.start({ mode: 'case' }); return { mode: 'case' }; }
   if (url.searchParams.has('demo')) {
     try { sessionStorage.setItem(DEMO_KEY, 'demo'); } catch { /* storage blocked */ }
     url.searchParams.delete('demo');
@@ -85,17 +88,18 @@ function thaiError(err) {
 }
 
 // Sidebar account row + header labels for the chosen mode.
-export function showSignedIn(user, supabase) {
+export function showSignedIn(user, supabase, caseLink = false) {
   document.body.dataset.mode = user ? 'cloud' : 'demo';
-  $('#account-label').textContent = user ? user.email : 'โหมดทดลอง · ไม่ได้เข้าสู่ระบบ';
+  $('#account-label').textContent = user ? user.email : caseLink ? 'กรณีศึกษาจริง · เปิดจากลิงก์เฉพาะ' : 'โหมดทดลอง · ไม่ได้เข้าสู่ระบบ';
   const action = $('#account-action');
   action.textContent = user ? 'ออกจากระบบ' : 'เข้าสู่ระบบ / สมัคร';
   action.onclick = async () => {
     try { sessionStorage.removeItem(DEMO_KEY); } catch { /* storage blocked */ }
     if (user && supabase) await supabase.auth.signOut();
-    location.reload();
+    if (caseLink) location.href = '/app'; // leave the case link, otherwise the key would open it again
+    else location.reload();
   };
   $('#account').hidden = false;
   const tag = $('.sample-tag');
-  if (tag) tag.textContent = user ? 'ข้อมูลของบัญชีนี้' : 'ข้อมูลสมมติ';
+  if (tag) tag.textContent = user ? 'ข้อมูลของบัญชีนี้' : caseLink ? 'ข้อมูลจริง · ไม่ระบุชื่อบริษัท' : 'ข้อมูลสมมติ';
 }

@@ -6,6 +6,7 @@ import { toRows, toSettings, fromRows, removedIds } from './workspace-sync.js';
 import { chooseMode, showSignedIn } from './auth.js';
 import { initProfile } from './profile.js';
 import { welcome } from './welcome.js';
+import { caseWorkspace } from './case-link.js';
 
 const url = import.meta.env.VITE_SUPABASE_URL, key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 export const supabase = url && key ? createClient(url, key) : null;
@@ -81,6 +82,10 @@ async function cloudWorkspace(user) {
 
 export async function openWorkspace() {
   const choice = await chooseMode(supabase);
+  if (choice.mode === 'case') {
+    showSignedIn(null, supabase, true); initProfile(null, null); welcome.step(1);
+    return { mode: 'case', state: caseWorkspace(), save() { status('กรณีศึกษาคุณต้น · การแก้ไขไม่ถูกบันทึก'); } };
+  }
   if (choice.mode === 'demo') { showSignedIn(null, supabase); initProfile(null, null); welcome.step(1); return demoWorkspace(); }
   showSignedIn(choice.user, supabase);
   initProfile(supabase, choice.user);
